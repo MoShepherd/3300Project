@@ -16,17 +16,14 @@ from mysql.connector import Error
 
 app = Flask(__name__)
 app.secret_key = "landlord-management-secret"
-# Update these settings for your MySQL installation.
 DB_CONFIG = {
     "host": "mysql",
-    "port": 3306,  # Internal Docker port, NOT 3307
+    "port": 3306,
     "user": "user",
     "password": "password",
     "database": "landlorddb"
 }
 
-# Table and column names are deliberately defined here (whitelisted).
-# The boolean-like VARCHAR columns are stored as "Yes" / "No".
 TABLES = {
     "Houses": {
         "primary_key": "Address",
@@ -496,6 +493,40 @@ def broken_apartments():
     except Error as exc:
         flash(f"Could not retrieve broken apartments: {exc}", "error")
         return redirect(url_for("show_table", table_name="Apartments"))
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
+
+@app.route("/table/warnings/open", methods=["POST"])
+@login_required
+def open_warnings():
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            "CALL get_open_warnings",
+        )
+
+        rows = cursor.fetchall()
+        columns = cursor.column_names
+
+        return render_template(
+            "relation.html",
+            rows=rows,
+            columns=columns
+        )
+
+    except Error as exc:
+        flash(f"Could not retrieve critical leases: {exc}", "error")
+        return redirect(url_for("show_table", table_name="Warnings"))
 
     finally:
         if cursor:

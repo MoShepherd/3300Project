@@ -158,7 +158,7 @@ create procedure get_total_value()
     end //
 delimiter ;
 
-#Query 2 and 3: Filtering free apartments 
+#Query 2 : Filtering free apartments 
 create view free_apartments as 
     select *
     from Apartments 
@@ -175,6 +175,17 @@ begin
     where (size < squarmeters) or (room_count < rooms) or (has_parking_lot = parking);
 end // 
 delimiter ; 
+
+#Query 3 : Show open warnings
+delimiter // 
+create procedure get_open_warnings()
+reads sql data 
+begin 
+    select *
+    from Warnings
+    where is_paid = 'No';
+end //
+delimiter ;
 
 #Query 4
 create view critical_leases as 
@@ -301,12 +312,22 @@ delimiter ;
 
 #Trigger 1: Automatically increase a tennents warning coount whenever a new warning is inserted
 delimiter //
-create trigger update_warning_count
+create trigger increase_warning_count
 after insert on Warnings
 for each row
 begin 
 update Tennents
 set warning_count = warning_count + 1
 where Tennent_ID = (select Tennent_ID from Leases where Lease_ID = new.lease_ID);
+end //
+delimiter ; 
+delimiter //
+create trigger decrease_warning_count
+after delete on Warnings
+for each row
+begin
+update Tennents
+set warning_count = warning_count -1
+where Tennent_ID = (select Tennent_ID from Leases where Lease_ID = old.lease_ID);
 end //
 delimiter ; 

@@ -58,11 +58,19 @@
                 </button>
             </form>
             {% endif %}
+            {% if table_name == "Warnings" %}
+            <form method="POST" action="{{ url_for('open_warnings') }}">
+                <button type="submit"
+                        class="button-critical">
+                    Open Warnings 
+                </button>
+            </form>
+            {% endif %}
             {% if table_name == "Contractors" %}
             <form method="POST" action="{{ url_for('less_jobs') }}">
                 <button type="submit"
                         class="button-contractors">
-                    Less Jobs
+                    Lease Workload
                 </button>
             </form>
             {% endif %}
